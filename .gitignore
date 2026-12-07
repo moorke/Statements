@@ -1,0 +1,11 @@
+# Statements and the workbooks made from them hold private financial data – never commit them.
+*.pdf
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
