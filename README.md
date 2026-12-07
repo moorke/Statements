@@ -36,8 +36,10 @@ EverBank tab. It is saved in that browser only, never in this repository.
 Settings → Pages → Source: **Deploy from a branch**, branch `main`, folder `/ (root)`.
 The page will be at `https://<user>.github.io/<repository>/`.
 
-Note that a GitHub Pages site is public even if the page has no data in it; that is fine
-here because statements never leave the computer.
+GitHub Pages for a private repository needs a paid GitHub plan (Pro or higher); on a free
+plan, run the page locally (below) or make the repository public. A Pages site is
+public even when the repository is private. That is fine here because the page holds no
+data and statements never leave the computer.
 
 ## Running locally
 
