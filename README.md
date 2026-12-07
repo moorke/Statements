@@ -41,6 +41,12 @@ plan, run the page locally (below) or make the repository public. A Pages site i
 public even when the repository is private. That is fine here because the page holds no
 data and statements never leave the computer.
 
+## Installing as an app
+
+In Chrome or Edge, use the install icon at the right of the address bar (or the browser
+menu → Install). The app opens in its own window with the bank icon. If it was installed
+before the icon was added, uninstall it and install it again to pick up the new icon.
+
 ## Running locally
 
 The page must be served over http (browsers block module scripts from `file://`):
@@ -65,6 +71,8 @@ js/banks/m1.js         ports of M1_parse_transactions.py and M1_interest_stateme
 js/banks/common.js     shared date helpers and the two shared workbook layouts
 js/pdf-text.js         PDF text extraction shaped like pdfplumber (words, lines, dedupe_chars)
 js/xlsx-writer.js      small .xlsx writer (styles, widths, frozen header, filter, formulas)
+manifest.webmanifest   app name and icons for installing the page as an app
+icons/, favicon.ico    bank icon (icons/icon.svg is the source; the PNGs are made from it)
 tests/run-node.mjs     runs any processor from the command line (for testing)
 vendor/                pdf.js (Mozilla) and fflate, bundled so the page doesn't depend on other sites
 ```
@@ -74,7 +82,9 @@ vendor/                pdf.js (Mozilla) and fflate, bundled so the page doesn't 
 With Node.js 20 or later:
 
 ```
-node tests/run-node.mjs everbank-checking path/to/pdfs out.xlsx "Jane Q Public"
+node manifest.webmanifest   app name and icons for installing the page as an app
+icons/, favicon.ico    bank icon (icons/icon.svg is the source; the PNGs are made from it)
+tests/run-node.mjs everbank-checking path/to/pdfs out.xlsx "Jane Q Public"
 ```
 
 Processor ids: `axos`, `chase`, `everbank-checking`, `everbank-interest`,
