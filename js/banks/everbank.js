@@ -2,7 +2,7 @@
 // EverBank_interest_statement.py (Performance Savings).
 
 import {
-  statementDate, interestWorkbook, activityWorkbook, cmpDate, fmtDate, fmtMoney, round2,
+  statementDate, interestWorkbook, activityWorkbook, cmpDate, fmtDate, fmtMoney, round2, LONG_DATE_RE,
 } from './common.js';
 
 // ── Checking transactions ────────────────────────────────────────────────────
@@ -13,12 +13,24 @@ const TXN_RE = /^(\d{2})-(\d{2})\s+#?\s*(.+?)\s+(-?[\d,]*\.\d{2})\s+\$?([\d,]+\.
 const NUMBER_RE = /-?\$?[\d,]*\.\d{2}/g;
 
 // Lines that are never transaction detail (headers, footers, summaries).
-// The account holder's name is added from the setting on the page.
+// The account holder's name is added per statement, read from the statement itself.
 const NOISE_STARTS = [
   'Date Description', 'Statement of Account', 'Page', 'EverBank',
   'Interest paid YTD', 'Annual percentage', 'Interest-bearing',
   'Average balance', 'Interest earned', 'Total', 'this period',
 ];
+
+// The account holder's name, as printed before the statement date on the line
+// above "Days in stmt period:" (e.g. "JANE Q PUBLIC January 30, 2026").
+function holderName(lines) {
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].includes('Days in stmt period')) continue;
+    const m = LONG_DATE_RE.exec(lines[i - 1]);
+    const name = m ? lines[i - 1].slice(0, m.index).trim() : '';
+    return /^[A-Za-z][A-Za-z .,'&-]*[A-Za-z.]$/.test(name) ? name : null;
+  }
+  return null;
+}
 
 const toFloat = s => Number(s.replace('$', '').replace(/,/g, ''));
 
@@ -73,17 +85,18 @@ export const everbankTransactions = {
   title: 'Checking transactions',
   outputName: 'EverBank_statement_activity.xlsx',
   dedupe: true,
-  process(docs, log, settings = {}) {
-    const names = (settings.holderNames || []).map(s => s.trim().toLowerCase()).filter(Boolean);
-    const isNoise = line => NOISE_STARTS.some(p => line.startsWith(p))
-      || names.some(n => line.toLowerCase().startsWith(n));
-
+  process(docs, log) {
     const all = [];
     for (const { name, pages } of docs) {
       const pageLines = pages.map(p => p.lines);
       const allLines = pageLines.flat();
       const stmtDt = statementDate(allLines);
       if (!stmtDt) { log(`${name}: WARNING - statement date not found (skipped)`, 'warn'); continue; }
+
+      // Lines starting with the holder's name (any capitalization) are not details
+      const holder = holderName(allLines)?.toLowerCase();
+      const isNoise = line => NOISE_STARTS.some(p => line.startsWith(p))
+        || (holder && line.toLowerCase().startsWith(holder));
 
       // Parse page by page so page headers never attach to the prior transaction
       const txns = pageLines.flatMap(pl => parsePage(pl, stmtDt, isNoise));
@@ -105,7 +118,7 @@ export const everbankTransactions = {
       workbook: activityWorkbook(all, { details: true }),
       preview: {
         headers: ['Date', 'Description', 'Details', 'Additions', 'Subtractions', 'Balance'],
-        money: [3, 4, 5], sumCols: [3, 4],
+        money: [3, 4, 5],
         rows: all.map(t => [fmtDate(t.Date), t.Description, t.Details, t.Additions, t.Subtractions, t.Balance]),
       },
     };
@@ -151,7 +164,7 @@ export const everbankInterest = {
 
     return {
       workbook: interestWorkbook(rows, ['Statement Date', 'Interest Earned'], [16, 16]),
-      preview: { headers: ['Statement Date', 'Interest Earned'], money: [1], rows: rows.map(([d, a]) => [fmtDate(d), a]), sumCols: [1] },
+      preview: { headers: ['Statement Date', 'Interest Earned'], money: [1], rows: rows.map(([d, a]) => [fmtDate(d), a]) },
     };
   },
 };

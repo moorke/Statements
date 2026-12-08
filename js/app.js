@@ -6,8 +6,6 @@ import { TOOLS } from './banks/index.js';
 import { BANKS } from './config.js';
 import { fmtMoney } from './banks/common.js';
 
-const HOLDER_KEY = 'everbank-holder-names';
-
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -23,24 +21,11 @@ function sizeText(n) {
   return n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
 }
 
-function holderNames() {
-  return (localStorage.getItem(HOLDER_KEY) || '').split(/[;\n]/).map(s => s.trim()).filter(Boolean);
-}
-
 // ── One picker ("group") with its buttons, log and results ─────────────────
 function buildGroup(bank, group) {
   const box = el('div', { class: 'step' });
   box.append(el('h2', { text: group.heading }));
   if (group.note) box.append(el('p', { class: 'note-inline', text: group.note }));
-
-  if (group.holderSetting) {
-    const input = el('input', { type: 'text', class: 'text-input', placeholder: 'e.g. Jane Q Public; JANE Q PUBLIC', value: holderNames().join('; ') });
-    input.addEventListener('change', () => localStorage.setItem(HOLDER_KEY, input.value));
-    box.append(el('label', { class: 'setting' },
-      el('span', { text: 'Account holder name(s) as printed on the statement' }),
-      input,
-      el('small', { text: 'Lines starting with these names are not treated as transaction details. Separate names with ";". Saved in this browser only.' })));
-  }
 
   const input = el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: '' });
   const drop = el('label', { class: 'drop' }, input,
@@ -90,7 +75,7 @@ async function run(tool, files, results, status, buttons) {
       }
     }
     status.textContent = 'Building workbook…';
-    const res = tool.process(docs, log, { holderNames: holderNames() });
+    const res = tool.process(docs, log);
     const blob = new Blob([res.workbook.toBytes()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     showResult(tool, res, blob, logLines, results);
     const warnings = logLines.filter(l => l.kind === 'warn' || l.kind === 'err').length;

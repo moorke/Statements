@@ -16,7 +16,7 @@ export const BANKS = [
     id: 'everbank', name: 'EverBank',
     lead: 'Checking transactions, checked against each statement\'s "Ending totals", and Performance Savings interest.',
     groups: [
-      { heading: 'Checking statements', tools: ['everbank-checking'], holderSetting: true },
+      { heading: 'Checking statements', tools: ['everbank-checking'] },
       { heading: 'Savings statements', tools: ['everbank-interest'] },
     ],
   },
