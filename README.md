@@ -27,9 +27,9 @@ don't match the statement) and a preview of the rows.
 ### EverBank account holder name
 
 The checking statement prints the account holder's name between transactions; the
-script skipped those lines so they weren't taken as transaction details. Enter the
-name(s) as printed (for example `Jane Q Public; JANE Q PUBLIC`) in the box on the
-EverBank tab. It is saved in that browser only, never in this repository.
+script skipped those lines so they weren't taken as transaction details. The page reads
+the name from each statement (the text before the date on the line above
+"Days in stmt period:"), so nothing needs to be entered and no name is stored here.
 
 ## Hosting on GitHub Pages
 
